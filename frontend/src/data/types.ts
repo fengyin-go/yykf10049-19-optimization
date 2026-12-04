@@ -1,11 +1,16 @@
 /** 工作台的记录、分页结果与操作回执。 */
 
-export type EntryRow = {
+// 通用数据行：业务模块与点位别名、改址待办等辅助集合共用的最小结构。
+export type DataRow = {
   id: number
+  [field: string]: string | number | boolean
+}
+
+// 业务模块记录固定带状态字段；辅助集合（别名、改址候选等）只需满足 DataRow。
+export type EntryRow = DataRow & {
   status: string
   pending: boolean
   abnormal: boolean
-  [field: string]: string | number | boolean
 }
 
 export type ModuleMeta = {

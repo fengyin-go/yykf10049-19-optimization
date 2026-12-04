@@ -253,3 +253,36 @@ h2 {
 }
 .status-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 .legend-item { background: #eef2f7; border-radius: 999px; padding: 2px 10px; }
+
+/* 点位更正与路线改址面板 */
+.panel { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-top: 18px; }
+.panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.panel-head h3 { margin: 0 0 4px; font-size: 15px; }
+.panel-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
+.panel-form .create-field { min-width: 180px; margin-bottom: 0; }
+.panel-form .grow { flex: 1 1 220px; }
+.panel-form select, .reselect-row select { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 8px; background: #fff; }
+.panel-error { color: #b42318; font-size: 13px; margin: 10px 0 0; }
+.panel-ok { color: #175849; font-size: 13px; margin: 10px 0 0; }
+.badge { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 11px; line-height: 1.6; margin-left: 6px; white-space: nowrap; }
+.badge-ok { background: #e3f4ec; color: #175849; }
+.badge-off { background: #eceff3; color: var(--muted); }
+.badge-wait { background: #fdf0dd; color: #9a5b13; }
+.badge-exact { background: #e7f0fe; color: #1d4ed8; }
+.badge-alias { background: #f4e9fe; color: #7e22ce; }
+.muted-text { color: var(--muted); font-size: 12px; font-style: normal; }
+.small { font-size: 12px; }
+.route-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; background: #fbfdfc; }
+.route-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+.route-dest { font-size: 13px; }
+.correction-block { border: 1px dashed #c7d4ce; border-radius: 8px; padding: 10px 12px; margin: 10px 0; background: #fff; }
+.correction-title { margin: 0 0 8px; font-size: 13px; }
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.pick-item { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer; background: #fff; }
+.pick-item.picked { border-color: var(--brand); background: #eef6f3; }
+.pick-item span { display: flex; flex-direction: column; gap: 2px; }
+.pick-item small { word-break: break-all; }
+.correction-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.reselect-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 8px; }
+.create-field.inline { min-width: 260px; flex: 1 1 260px; margin-bottom: 0; }
+.archive-box { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #f4f6f8; font-size: 12px; line-height: 1.8; }

@@ -41,6 +41,8 @@
       <thead>
         <tr>
           <th v-for="column in meta.fields" :key="column">{{ column }}</th>
+          <th v-if="meta.key === 'location'">命中来源</th>
+          <th v-if="meta.key === 'route'">目的地物理点</th>
           <th>当前状态</th>
           <th>可执行动作</th>
         </tr>
@@ -48,6 +50,19 @@
       <tbody>
         <tr v-for="row in rows" :key="String(row.id)" :data-testid="`row-${row.id}`" :data-status="String(row.status)">
           <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
+          <td v-if="meta.key === 'location'">
+            <span v-if="row['命中来源']" class="badge" :class="hitBadgeClass(String(row['命中来源']))" :data-testid="`hit-source-${row.id}`">
+              {{ row['命中来源'] }}<template v-if="row['命中别名']">（{{ row['命中别名'] }}）</template>
+            </span>
+            <span v-else class="muted-text">—</span>
+          </td>
+          <td v-if="meta.key === 'route'">
+            <template v-if="destinationOf(Number(row.id))">
+              <strong>{{ destinationOf(Number(row.id))!.locationCode }}</strong>
+              <em class="muted-text">#{{ destinationOf(Number(row.id))!.locationId }}</em>
+            </template>
+            <span v-else class="muted-text">—</span>
+          </td>
           <td>{{ row.status }}</td>
           <td class="row-actions">
             <button
@@ -63,12 +78,15 @@
           </td>
         </tr>
         <tr v-if="!rows.length">
-          <td :colspan="meta.fields.length + 2" class="empty-state">
+          <td :colspan="tableColumnCount" class="empty-state">
             暂无{{ meta.name }}数据，可先登记{{ meta.entity }}
           </td>
         </tr>
       </tbody>
     </table></div>
+
+    <LocationCorrectionPanel v-if="meta.key === 'location'" @changed="reload" />
+    <RouteAddressPanel v-if="meta.key === 'route'" @changed="onRoutePanelChanged" />
 
     <div v-if="showCreate" class="modal-backdrop" data-testid="create-modal">
       <form class="modal" @submit.prevent="submitCreate">
@@ -100,10 +118,14 @@ import {
   createEntry,
   downloadEntries,
   listEntries,
+  listRouteDestinations,
   moduleMeta,
   runAction as applyAction,
 } from '@/api/local-service'
+import LocationCorrectionPanel from '@/components/LocationCorrectionPanel.vue'
+import RouteAddressPanel from '@/components/RouteAddressPanel.vue'
 import type { EntryRow } from '@/data/types'
+import type { RouteDestination } from '@/domain/route-correction'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
@@ -115,6 +137,18 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+const destinations = ref<RouteDestination[]>([])
+const tableColumnCount = computed(
+  () => meta.fields.length + 2 + (meta.key === 'location' || meta.key === 'route' ? 1 : 0),
+)
+
+function destinationOf(routeId: number): RouteDestination | undefined {
+  return destinations.value.find((item) => item.routeId === routeId)
+}
+
+function hitBadgeClass(source: string): string {
+  return source.includes('别名') ? 'badge-alias' : 'badge-exact'
+}
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },
@@ -185,9 +219,16 @@ async function reload() {
     if (current !== requestNumber) return
     rows.value = payload.items
     total.value = payload.total
+    if (meta.key === 'route') {
+      destinations.value = listRouteDestinations()
+    }
   } catch (error) {
     if (current === requestNumber) errorMessage.value = error instanceof Error ? error.message : '业务列表读取失败'
   }
+}
+
+async function onRoutePanelChanged() {
+  await reload()
 }
 
 onMounted(reload)
